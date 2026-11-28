@@ -379,15 +379,11 @@ export function ParkingEditor({
   const [allDay, setAllDay] = useState(allDayInit);
   const [freeH, setFreeH] = useState(g && !allDayInit ? String(Math.floor(g / 60) || "") : "");
   const [freeM, setFreeM] = useState(g && !allDayInit ? String(g % 60 || "") : "");
-  const [unit, setUnit] = useState<number>(
-    venue.overtime_unit_minutes ?? 10,
-  );
+  const [unitText, setUnitText] = useState(venue.overtime_unit_minutes ? String(venue.overtime_unit_minutes) : "");
   const [fee, setFee] = useState(
     venue.overtime_fee != null ? String(venue.overtime_fee) : "",
   );
   const [notes, setNotes] = useState(venue.parking_notes ?? "");
-  // 기본 10·30·60분 + DB에 들어 있는 단위(예: 5분, 15분)는 그대로 보여줌
-  const unitOptions = [...new Set([10, 30, 60, ...(venue.overtime_unit_minutes ? [venue.overtime_unit_minutes] : [])])].sort((a, b) => a - b);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -399,6 +395,8 @@ export function ParkingEditor({
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!noFree && !allDay && Number(freeM || 0) >= 60) return setError("분은 59분까지 적어주세요");
+    const unit = Number(unitText || 0);
+    if (feeNumber && Number(feeNumber) > 0 && !unit) return setError("초과 요금의 기준 시간(몇 분당)을 적어주세요");
     setBusy(true);
     setError(null);
     const { error } = await supabase
@@ -406,7 +404,7 @@ export function ParkingEditor({
       .update({
         guest_free_minutes: free,
         overtime_fee: feeNumber ? Number(feeNumber) : null,
-        overtime_unit_minutes: feeNumber && Number(feeNumber) > 0 ? unit : null,
+        overtime_unit_minutes: feeNumber && Number(feeNumber) > 0 ? Number(unitText) : null,
         parking_notes: notes.trim() || null,
       })
       .eq("id", venue.id);
@@ -454,32 +452,25 @@ export function ParkingEditor({
       </Field>
 
       <Field label="초과 요금" hint="비워두면 '미입력'으로 표시돼요">
-        <div className="flex items-center gap-2">
-          <div className="flex shrink-0 rounded-xl border border-slate-200 bg-white p-0.5">
-            {unitOptions.map((u) => (
-              <button
-                key={u}
-                type="button"
-                onClick={() => setUnit(u)}
-                aria-pressed={unit === u}
-                className={`h-9 rounded-lg px-3 text-sm font-semibold ${unit === u ? "bg-slate-900 text-white" : "text-slate-500"}`}
-              >
-                {u === 60 ? "1시간당" : `${u}분당`}
-              </button>
-            ))}
-          </div>
-          <div className="relative min-w-0 flex-1">
-            <input
-              value={feeNumber ? Number(feeNumber).toLocaleString("ko-KR") : ""}
-              onChange={(e) => setFee(e.target.value)}
-              inputMode="numeric"
-              className={`${inputCls} pr-9 text-right`}
-              placeholder="예: 2,000"
-            />
-            <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-slate-500">
-              원
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-[15px]">
+          <input
+            value={unitText}
+            onChange={(e) => setUnitText(digits(e.target.value))}
+            inputMode="numeric"
+            aria-label="초과 요금 기준 분"
+            className="h-11 w-16 shrink-0 rounded-xl border border-slate-200 bg-white px-2 text-center text-[15px] outline-none focus:border-slate-500"
+            placeholder="10"
+          />
+          <span className="shrink-0">분당</span>
+          <input
+            value={feeNumber ? Number(feeNumber).toLocaleString("ko-KR") : ""}
+            onChange={(e) => setFee(e.target.value.replace(/[^\d]/g, "").slice(0, 7))}
+            inputMode="numeric"
+            aria-label="초과 요금 금액"
+            className="h-11 w-28 shrink-0 rounded-xl border border-slate-200 bg-white px-3 text-right text-[15px] outline-none focus:border-slate-500"
+            placeholder="1,000"
+          />
+          <span className="shrink-0">원</span>
         </div>
       </Field>
 
