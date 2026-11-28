@@ -397,8 +397,7 @@ function ParkingTab({
   const [nearbyEditing, setNearbyEditing] = useState<string | null>(null); // 주차장 id 또는 "new"
   const hasInfo =
     venue.guest_free_minutes != null ||
-    venue.overtime_fee != null ||
-    !!venue.parking_notes;
+    venue.overtime_fee != null;
 
   const overtime = formatOvertime(venue.overtime_fee, venue.overtime_unit_minutes);
 
@@ -426,9 +425,6 @@ function ParkingTab({
               value={formatMinutes(venue.guest_free_minutes)}
             />
             <Row label="초과 요금" value={overtime} />
-            {venue.parking_notes && (
-              <Row label="위치·요금" value={venue.parking_notes} />
-            )}
           </dl>
         ) : (
           <Empty>아직 입력된 주차 정보가 없어요</Empty>

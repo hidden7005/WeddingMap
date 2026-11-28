@@ -383,7 +383,6 @@ export function ParkingEditor({
   const [fee, setFee] = useState(
     venue.overtime_fee != null ? String(venue.overtime_fee) : "",
   );
-  const [notes, setNotes] = useState(venue.parking_notes ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -405,7 +404,6 @@ export function ParkingEditor({
         guest_free_minutes: free,
         overtime_fee: feeNumber ? Number(feeNumber) : null,
         overtime_unit_minutes: feeNumber && Number(feeNumber) > 0 ? Number(unitText) : null,
-        parking_notes: notes.trim() || null,
       })
       .eq("id", venue.id);
     setBusy(false);
@@ -474,19 +472,6 @@ export function ParkingEditor({
         </div>
       </Field>
 
-      <Field
-        label="위치·요금"
-        hint="몇 대 주차 가능 같은 정보는 적지 않아도 돼요"
-      >
-        <textarea
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          maxLength={500}
-          rows={2}
-          className={`${inputCls} h-auto py-2.5`}
-          placeholder="예: 건물 지하 2~4층 / 발렛 30,000원"
-        />
-      </Field>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       <Actions busy={busy} onCancel={onCancel} />
