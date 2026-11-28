@@ -315,7 +315,7 @@ function ActivityTab({ onChanged, pendingCount, goMembers }: { onChanged: () => 
                     </Link>
                     <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{n.section === "parking" ? "주차" : "촬영"}</span>
                     <p className="text-xs text-slate-400">
-                      {n.author?.nickname ?? "탈퇴한 회원"} · {whenText(n.created_at)}
+                      {n.author?.nickname ?? (n.author_id ? "탈퇴한 회원" : "자동 정리")} · {whenText(n.created_at)}
                     </p>
                   </div>
                   <button onClick={() => removeNote(n)} className="shrink-0 rounded px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">

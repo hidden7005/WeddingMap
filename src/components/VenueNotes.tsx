@@ -139,7 +139,7 @@ export default function VenueNotes({ venueId, section }: { venueId: string; sect
               <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-400">
                 <span className="flex items-center gap-2">
                   <span>
-                    {n.author?.nickname ?? "탈퇴한 회원"} · {formatDate(n.created_at)}
+                    {n.author?.nickname ?? (n.author_id ? "탈퇴한 회원" : "자동 정리")} · {formatDate(n.created_at)}
                   </span>
                   <LikeButton
                     count={n.likes?.length ?? 0}
