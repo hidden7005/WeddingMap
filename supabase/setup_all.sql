@@ -1,7 +1,3 @@
--- 웨딩맵 전체 스키마 (supabase/migrations/ 파일을 순서대로 합친 것)
--- 새 프로젝트에서 한 번만 실행. 기존 프로젝트는 아직 적용 안 한 번호의 파일만 실행하세요.
-
--- >>>>> 20261108000001_init_schema.sql
 -- =====================================================================
 -- 웨딩맵 초기 스키마
 --   venues (예식장) ─┬─ nearby_parking (주변 주차장)
@@ -189,8 +185,6 @@ create table public.edits (
 );
 create index edits_venue_idx  on public.edits (venue_id, created_at desc);
 create index edits_record_idx on public.edits (table_name, record_id);
-
--- >>>>> 20261108000002_triggers_and_history.sql
 -- =====================================================================
 -- 메타 자동 갱신 + 수정 이력(edits) 자동 기록
 --   * updated_at / updated_by 는 트리거가 채운다 (클라이언트 값 무시)
@@ -362,8 +356,6 @@ create trigger venues_log         after update                     on public.ven
 create trigger nearby_parking_log after insert or update or delete on public.nearby_parking for each row execute function public.log_edit();
 create trigger halls_log          after insert or update or delete on public.halls          for each row execute function public.log_edit();
 create trigger hall_schedules_log after insert or update or delete on public.hall_schedules for each row execute function public.log_edit();
-
--- >>>>> 20261108000003_views.sql
 -- =====================================================================
 -- 계산 뷰 (security_invoker: 조회자 권한·RLS 그대로 적용)
 -- =====================================================================
@@ -461,8 +453,6 @@ with (security_invoker = on) as
 select e.*, p.display_name as user_name
   from public.edits e
   left join public.profiles p on p.id = e.user_id;
-
--- >>>>> 20261108000004_rls.sql
 -- =====================================================================
 -- RLS 정책
 --   - 누구나(비로그인 포함) 읽기
@@ -547,8 +537,6 @@ revoke execute on function
   public.handle_new_user(), public.set_row_meta(), public.venues_bump_checked_at(),
   public.child_bump_checked_at(), public.schedules_touch_hall(), public.log_edit()
 from public, anon, authenticated;
-
--- >>>>> 20261108000005_advisor_fixes.sql
 -- =====================================================================
 -- Supabase 보안·성능 점검(Advisors) 지적 사항 보완
 -- =====================================================================
@@ -573,8 +561,6 @@ end $$;
 alter policy "profiles: 본인만 수정" on public.profiles
   using (id = (select auth.uid()))
   with check (id = (select auth.uid()));
-
--- >>>>> 20261108000006_feedback_round1.sql
 -- =====================================================================
 -- 1단계 피드백 반영
 --   1) 업체 차량 주차 처리 방법 항목 삭제
@@ -790,8 +776,6 @@ select e.*, p.nickname as user_nickname
   left join public.profiles p on p.id = e.user_id;
 
 grant select on public.venue_map, public.edits_with_user to anon, authenticated;
-
--- >>>>> 20261109000007_members_and_sessions.sql
 -- =====================================================================
 -- 3-1단계: 회원 명단, 1기기 로그인, 로그인한 사람만 보기
 --
@@ -1166,8 +1150,6 @@ begin
 end;
 $$;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
-
--- >>>>> 20261115000008_venue_notes_photos.sql
 -- =====================================================================
 -- 주차·촬영 특이사항 (회원 글 + 사진 최대 4장)
 --   venue_notes   예식장 × 구역(parking/photo)별로 회원이 여러 개 올림. 최신순.
@@ -1272,8 +1254,6 @@ create policy "venue-photos: 회원 올리기" on storage.objects for insert to 
   with check (bucket_id = 'venue-photos' and (select public.is_active_member()) and public.is_valid_venue_photo_path(name));
 create policy "venue-photos: 본인·관리자 삭제" on storage.objects for delete to authenticated
   using (bucket_id = 'venue-photos' and ((owner_id = (select auth.uid())::text and (select public.is_active_member())) or (select public.is_admin())));
-
--- >>>>> 20261126000009_email_login_approval.sql
 -- =====================================================================
 -- 휴대폰 문자 로그인 → 이메일 로그인 + 관리자 승인
 --
@@ -1482,8 +1462,6 @@ grant execute on function public.email_login_status(text) to anon, authenticated
 grant execute on function public.request_access(text, text, text) to anon, authenticated;
 -- 문자 로그인용 함수는 더 이상 쓰지 않음
 revoke execute on function public.check_member(text, text) from public, anon, authenticated;
-
--- >>>>> 20261126000010_member_ids_admin_activity.sql
 -- =====================================================================
 -- 회원 아이디(AD_홍길동 등) · 로그인 필수 시작일 · 방문 수 · 관리자 통계
 --
@@ -1646,13 +1624,9 @@ revoke execute on function public.sync_member_code_to_profile(), public.members_
 revoke execute on function public.admin_stats() from public, anon;
 grant execute on function public.admin_stats() to authenticated;
 grant execute on function public.record_visit(text) to anon, authenticated;
-
--- >>>>> 20261126000011_hall_schedule_note.sql
 -- 홀별 "예식 안내" 문구 (시작 시각표가 공개되지 않은 홀은 간격·형태 안내를 글로 보여줌)
 alter table public.halls add column schedule_note text;
 alter table public.halls add constraint halls_schedule_note_len check (schedule_note is null or char_length(schedule_note) <= 300);
-
--- >>>>> 20261126000012_venue_requests.sql
 -- =====================================================================
 -- 식장 등록 요청
 --   검색해도 안 나오는 예식장을 회원이 요청 → 관리자 화면에서 확인 후 등록/반려
@@ -1711,8 +1685,6 @@ grant select, delete on public.venue_requests to authenticated;
 grant insert (name, location, memo) on public.venue_requests to authenticated;
 grant update (status) on public.venue_requests to authenticated;
 revoke execute on function public.venue_requests_before_write() from public, anon, authenticated;
-
--- >>>>> 20261126000013_venue_delete_requests.sql
 -- =====================================================================
 -- 예식장 삭제 요청 (예식장이 아닌 곳·폐업한 곳)
 --   venue_requests 에 종류(kind)와 대상 예식장(venue_id)을 추가
@@ -1745,8 +1717,6 @@ create trigger venue_requests_check_delete before insert on public.venue_request
 revoke execute on function public.venue_requests_check_delete() from public, anon, authenticated;
 
 grant insert (kind, venue_id) on public.venue_requests to authenticated;
-
--- >>>>> 20261126000014_hall_interval.sql
 -- =====================================================================
 -- 홀 예식 간격(분): 시작 시각을 모를 때만 쓰는 칸
 --   - 시작 시각(hall_schedules)이 있으면 화면은 시각만 보여주고 간격은 시각에서 계산
@@ -1767,8 +1737,6 @@ update public.halls h
    and substring(h.schedule_note from '([0-9]+)분')::int between 10 and 600
    and not exists (select 1 from public.hall_schedules s where s.hall_id = h.id);
 grant insert (interval_minutes), update (interval_minutes) on public.halls to authenticated;
-
--- >>>>> 20261126000015_drop_unused_columns.sql
 -- =====================================================================
 -- 쓰지 않는 열 정리 (2026-11-26 사용자 요청: 추천 + 선택 전부, 지번 주소는 남김)
 --   지우기 전에 backup 스키마에 사본을 남김 (API로는 안 보이는 스키마)
@@ -1919,8 +1887,6 @@ alter table public.members
   drop column if exists phone;
 
 notify pgrst, 'reload schema';
-
--- >>>>> 20261126000016_drop_venue_phone.sql
 -- 예식장 전화번호 열 삭제 (2026-11-26 사용자 요청: 전화번호 안 씀). 사본: backup.venues_phone_20261126
 create table if not exists backup.venues_phone_20261126 as select id, name, phone from public.venues where phone is not null;
 create or replace function public.venues_protect_csv_base()
@@ -1944,8 +1910,6 @@ end;
 $$;
 alter table public.venues drop column if exists phone;
 notify pgrst, 'reload schema';
-
--- >>>>> 20261126000017_admin_delete_venue.sql
 -- =====================================================================
 -- 관리자: 삭제 요청의 '삭제 완료' → 예식장을 바로 지움
 --   admin_delete_venue(요청 id) : 관리자만. 지우기 전 행 전체를 backup.venues_deleted_log 에 JSON 으로 남기고,
@@ -2011,8 +1975,6 @@ $$;
 
 revoke execute on function public.admin_delete_venue(uuid) from public, anon;
 grant execute on function public.admin_delete_venue(uuid) to authenticated;
-
--- >>>>> 20261126000018_session_per_device_type.sql
 -- =====================================================================
 -- 동시 로그인: 회원마다 PC 1대 + 휴대폰(태블릿 포함) 1대
 --   active_sessions 를 (회원, 칸) 단위로. 칸 = 'pc' | 'mobile'
@@ -2131,8 +2093,6 @@ as $$
 $$;
 
 revoke execute on function public._session_slot(text) from public, anon, authenticated;
-
--- >>>>> 20261126000019_outdoor_flag_admin_venue.sql
 -- =====================================================================
 -- 1) 예식 형태: '단독' 없앰, '야외'는 분리/동시와 따로 함께 고를 수 있게 (halls.is_outdoor)
 -- 2) 관리자: 예식장 이름 수정·바로 삭제
@@ -2203,8 +2163,6 @@ revoke execute on function public.admin_remove_venue(uuid) from public, anon;
 grant execute on function public.admin_remove_venue(uuid) to authenticated;
 
 notify pgrst, 'reload schema';
-
--- >>>>> 20261126000020_review_fixes.sql
 -- =====================================================================
 -- 외부 검토(제미나이) 지적 중 확인된 문제 수정
 --  1) 기기 로그인: 밀려난 기기가 새 기기를 거꾸로 밀어내는 문제
@@ -2372,8 +2330,6 @@ revoke execute on function public._jwt_session_id() from anon;
 revoke execute on function public.is_valid_venue_photo_path(text) from anon;
 
 notify pgrst, 'reload schema';
-
--- >>>>> 20261127000021_note_admin_edit.sql
 -- 특이사항 수정: 글쓴이 본인 + 관리자
 drop policy if exists "venue_notes: 본인 수정" on public.venue_notes;
 create policy "venue_notes: 본인·관리자 수정" on public.venue_notes
@@ -2382,8 +2338,6 @@ create policy "venue_notes: 본인·관리자 수정" on public.venue_notes
   with check ((author_id = (select auth.uid())) or (select public.is_admin()));
 
 notify pgrst, 'reload schema';
-
--- >>>>> 20261127000022_feedback.sql
 -- 수정 건의사항: 회원이 보내고 관리자만 읽음
 create table if not exists public.feedback (
   id         uuid primary key default gen_random_uuid(),
@@ -2420,8 +2374,6 @@ alter table public.feedback add constraint feedback_user_profile_fkey
   foreign key (user_id) references public.profiles (id) on delete cascade;
 
 notify pgrst, 'reload schema';
-
--- >>>>> 20261127000023_request_results.sql
 -- 회원이 자기 요청·건의의 처리 결과를 볼 수 있게
 --  - 관리자 답변(반려 사유 등) reply
 --  - 건의사항 처리 시각 handled_at, 본인 열람
@@ -2460,8 +2412,6 @@ create policy "feedback: 본인·관리자 읽기" on public.feedback
   for select to authenticated using (user_id = (select auth.uid()) or (select public.is_admin()));
 
 notify pgrst, 'reload schema';
-
--- >>>>> 20261128000024_note_likes.sql
 -- 특이사항 좋아요: 회원 1명당 글 1개에 1번
 create table if not exists public.note_likes (
   note_id    uuid not null references public.venue_notes (id) on delete cascade,
@@ -2492,4 +2442,15 @@ grant select on public.note_likes to anon;
 grant insert (note_id) on public.note_likes to authenticated;
 
 notify pgrst, 'reload schema';
-
+-- 로그인 사용자가 아닌 변경(관리 스크립트·일괄 정리)은 "마지막 수정자"를 비운다.
+-- 예전에는 이전 수정자를 그대로 두어, 일괄 정리한 날짜에 회원 이름이 붙어 보였다.
+create or replace function public.set_row_meta()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at := now();
+  new.updated_by := auth.uid();
+  return new;
+end;
+$$;
