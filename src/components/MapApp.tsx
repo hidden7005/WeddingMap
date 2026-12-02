@@ -62,6 +62,12 @@ export default function MapApp() {
   }, [load, auth.status]);
 
   const sites = useMemo(() => (pins ? groupSites(pins) : []), [pins]);
+  // 하단 분류 버튼: 웨딩홀만 / 호텔만 / 전체
+  const [kind, setKind] = useState<Kind>("all");
+  const mapSites = useMemo(
+    () => (kind === "all" ? sites : sites.filter((s) => s.venues.some((v) => kindOf(v.category) === kind))),
+    [sites, kind],
+  );
   const siteByVenue = useMemo(() => {
     const m = new Map<string, Site>();
     for (const s of sites) for (const v of s.venues) m.set(v.id, s);
@@ -70,6 +76,10 @@ export default function MapApp() {
   const results = useMemo(() => (pins && query.trim() ? searchPins(pins, query) : []), [pins, query]);
 
   const selectedSite = selection ? sites.find((s) => s.key === selection.siteKey) ?? null : null;
+  // 검색 등으로 걸러진 분류의 예식장을 열면 전체 보기로 돌린다
+  useEffect(() => {
+    if (selectedSite && kind !== "all" && !mapSites.some((s) => s.key === selectedSite.key)) setKind("all");
+  }, [selectedSite, kind, mapSites]);
 
   const syncUrl = (venueId: string | null) => {
     const url = new URL(window.location.href);
@@ -193,7 +203,7 @@ export default function MapApp() {
   };
   const map = (
     <NaverMap
-      sites={sites}
+      sites={mapSites}
       selectedSiteKey={selection?.siteKey ?? null}
       onSelectSite={selectSite}
       onMapClick={() => {
@@ -272,7 +282,7 @@ export default function MapApp() {
             {status}
             <AdminInbox onOpenVenue={(id) => selectVenue(id, { pan: true })} onVenueDeleted={() => (clearSelection(), load())} />
           </div>
-          <Legend className="absolute right-[4.5rem] bottom-6" />
+          <Legend kind={kind} onChange={setKind} className="absolute right-[4.5rem] bottom-6" />
           <VersionBadge className="absolute bottom-11 left-3" />
         </main>
       </div>
@@ -317,7 +327,7 @@ export default function MapApp() {
         </div>
       </div>
 
-      {!selection && <Legend className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2" />}
+      {!selection && <Legend kind={kind} onChange={setKind} className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2" />}
       <VersionBadge className="absolute bottom-11 left-3 z-10" />
 
       {panelContent && (
@@ -346,17 +356,31 @@ function LoginGate() {
   );
 }
 
-function Legend({ className = "" }: { className?: string }) {
-  const Item = ({ color, text }: { color: string; text: string }) => (
-    <span className="flex items-center gap-1">
-      <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
-      {text}
-    </span>
-  );
+type Kind = "all" | "wedding" | "hotel";
+const kindOf = (category: string): Kind => (category === "hotel_4" || category === "hotel_5" ? "hotel" : "wedding");
+
+function Legend({ kind, onChange, className = "" }: { kind: Kind; onChange: (k: Kind) => void; className?: string }) {
+  const Item = ({ k, color, text }: { k: Exclude<Kind, "all">; color: string; text: string }) => {
+    const active = kind === k;
+    const dim = kind !== "all" && !active;
+    return (
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={() => onChange(active ? "all" : k)}
+        className={`flex h-8 items-center gap-1.5 rounded-full px-3 transition ${
+          active ? "bg-slate-900 text-white" : dim ? "text-slate-300" : "text-slate-600"
+        }`}
+      >
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: color, opacity: dim ? 0.4 : 1 }} />
+        {text}
+      </button>
+    );
+  };
   return (
-    <div className={`flex h-11 items-center gap-3 rounded-full border border-slate-200 bg-white/95 px-4 text-xs text-slate-600 shadow-sm ${className}`}>
-      <Item color="var(--color-brand)" text="웨딩홀" />
-      <Item color="var(--color-hotel)" text="호텔" />
+    <div className={`flex h-11 items-center gap-0.5 rounded-full border border-slate-200 bg-white/95 px-1.5 text-xs shadow-sm ${className}`}>
+      <Item k="wedding" color="var(--color-brand)" text="웨딩홀" />
+      <Item k="hotel" color="var(--color-hotel)" text="호텔" />
     </div>
   );
 }
