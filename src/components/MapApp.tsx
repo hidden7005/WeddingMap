@@ -357,7 +357,6 @@ function Legend({ className = "" }: { className?: string }) {
     <div className={`flex h-11 items-center gap-3 rounded-full border border-slate-200 bg-white/95 px-4 text-xs text-slate-600 shadow-sm ${className}`}>
       <Item color="var(--color-brand)" text="웨딩홀" />
       <Item color="var(--color-hotel)" text="호텔" />
-      <Item color="var(--color-etc)" text="기타" />
     </div>
   );
 }

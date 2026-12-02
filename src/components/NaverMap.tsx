@@ -40,7 +40,6 @@ declare global {
 
 function pinColor(category: string) {
   if (category === "hotel_4" || category === "hotel_5") return "var(--color-hotel)";
-  if (category === "auxiliary") return "var(--color-etc)";
   return "var(--color-brand)";
 }
 

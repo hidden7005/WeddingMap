@@ -4,7 +4,7 @@ export const CATEGORY: Record<string, string> = {
   wedding_hall: "웨딩홀",
   hotel_4: "호텔 4성",
   hotel_5: "호텔 5성",
-  auxiliary: "기타 업종",
+  auxiliary: "웨딩홀", // 예전 "기타" 분류 — 웨딩홀로 통합
 };
 
 export const GUEST_FREE_METHOD: Record<string, string> = {

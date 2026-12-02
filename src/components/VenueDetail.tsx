@@ -155,15 +155,10 @@ export default function VenueDetail({
               >
                 {isHotel(venue.category)
                   ? "Hotel"
-                  : venue.category === "auxiliary"
-                    ? "Etc"
-                    : "Wedding Hall"}
+                  : "Wedding Hall"}
               </span>
               <span className="tracking-normal normal-case">
                 {label(CATEGORY, venue.category)}
-                {venue.category === "auxiliary" && venue.registered_industry
-                  ? ` · ${venue.registered_industry}`
-                  : ""}
               </span>
             </p>
             <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
