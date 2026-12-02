@@ -121,3 +121,4 @@ button:not(:disabled),
 summary {
   cursor: pointer;
 }
+html.no-splash #wm-splash { display: none; }

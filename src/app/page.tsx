@@ -1,10 +1,14 @@
 import { Suspense } from "react";
 import MapApp from "@/components/MapApp";
+import Splash from "@/components/Splash";
 
 export default function Home() {
   return (
-    <Suspense>
-      <MapApp />
-    </Suspense>
+    <>
+      <Splash />
+      <Suspense>
+        <MapApp />
+      </Suspense>
+    </>
   );
 }
