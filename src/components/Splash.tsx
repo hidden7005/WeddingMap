@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { APP_VERSION } from "@/lib/version";
 
 const KEY = "wm_splash_v1";
-const MIN_MS = 900;
+const MIN_MS = 2000; // 접속 시점부터 최소 2초
+const MIN_AFTER_LOAD_MS = 1200; // 화면이 준비된 뒤에도 최소 1.2초
+const FADE_MS = 600;
 
 /**
  * 앱처럼 처음 접속할 때 로고 화면을 잠깐 보여준다.
@@ -26,9 +28,9 @@ export default function Splash() {
       return;
     }
     const start = performance.timeOrigin ? Date.now() - performance.timeOrigin : 0;
-    const wait = Math.max(0, MIN_MS - start);
+    const wait = Math.max(MIN_AFTER_LOAD_MS, MIN_MS - start);
     const t1 = setTimeout(() => setPhase("fade"), wait);
-    const t2 = setTimeout(() => setPhase("gone"), wait + 450);
+    const t2 = setTimeout(() => setPhase("gone"), wait + FADE_MS);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -40,7 +42,7 @@ export default function Splash() {
     <div
       id="wm-splash"
       aria-hidden
-      className={`fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-white transition-opacity duration-[450ms] ${
+      className={`fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-white transition-opacity duration-[600ms] ${
         phase === "fade" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
