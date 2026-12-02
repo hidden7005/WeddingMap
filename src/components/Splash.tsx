@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
+import { APP_VERSION } from "@/lib/version";
 
 const KEY = "wm_splash_v1";
 const MIN_MS = 900;
@@ -44,7 +45,10 @@ export default function Splash() {
       }`}
     >
       <img src="/logo-anotherday.png" alt="" className="h-10 w-auto select-none" draggable={false} />
-      <p className="mt-4 text-[13px] font-medium tracking-[0.3em] text-slate-400">WEDDING MAP</p>
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center pb-[calc(env(safe-area-inset-bottom)+40px)]">
+        <p className="text-[13px] font-medium tracking-[0.3em] text-slate-400">WEDDING MAP</p>
+        <p className="mt-1.5 text-[11px] text-slate-300">v{APP_VERSION}</p>
+      </div>
     </div>
   );
 }
