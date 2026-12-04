@@ -8,6 +8,7 @@ import {
   DAY_TYPE,
   DAY_TYPE_ORDER,
   HALL_TYPE,
+  isEtc,
   isHotel,
   label,
 } from "@/lib/labels";
@@ -136,6 +137,9 @@ export default function VenueDetail({
   }
 
   const { venue } = detail;
+  // 기타(교회 예식 등)는 주차·홀 정보 없이 촬영 탭만
+  const tabs = isEtc(venue.category) ? TABS.filter((t) => t.key === "photo") : TABS;
+  const shownTab: TabKey = tabs.some((t) => t.key === tab) ? tab : tabs[0].key;
   const others = siblings.filter((s) => s.id !== venue.id);
 
   return (
@@ -155,7 +159,9 @@ export default function VenueDetail({
               >
                 {isHotel(venue.category)
                   ? "Hotel"
-                  : "Wedding Hall"}
+                  : isEtc(venue.category)
+                    ? "Etc"
+                    : "Wedding Hall"}
               </span>
               <span className="tracking-normal normal-case">
                 {label(CATEGORY, venue.category)}
@@ -246,13 +252,13 @@ export default function VenueDetail({
         role="tablist"
         className="sticky top-0 z-10 flex border-b border-slate-200 bg-white px-2"
       >
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.key}
             role="tab"
-            aria-selected={tab === t.key}
+            aria-selected={shownTab === t.key}
             onClick={() => setTab(t.key)}
-            className={`flex-1 py-3 text-sm font-semibold ${tab === t.key ? "border-b-2 border-slate-900 text-slate-900" : "text-slate-400"}`}
+            className={`flex-1 py-3 text-sm font-semibold ${shownTab === t.key ? "border-b-2 border-slate-900 text-slate-900" : "text-slate-400"}`}
           >
             {t.label}
           </button>
@@ -260,7 +266,7 @@ export default function VenueDetail({
       </div>
 
       <div className="px-5 py-4">
-        {tab === "parking" && (
+        {shownTab === "parking" && (
           <ParkingTab
             venue={venue}
             parking={detail.parking}
@@ -268,7 +274,7 @@ export default function VenueDetail({
             onSaved={refresh}
           />
         )}
-        {tab === "halls" && (
+        {shownTab === "halls" && (
           <HallsTab
             venueId={venue.id}
             halls={detail.halls}
@@ -277,7 +283,7 @@ export default function VenueDetail({
             onSaved={refresh}
           />
         )}
-        {tab === "photo" && <PhotoTab venue={venue} />}
+        {shownTab === "photo" && <PhotoTab venue={venue} />}
 
         {venue.editor && (
           <p className="mt-2 text-center text-[11px] text-slate-400">

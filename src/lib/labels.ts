@@ -4,7 +4,7 @@ export const CATEGORY: Record<string, string> = {
   wedding_hall: "웨딩홀",
   hotel_4: "호텔 4성",
   hotel_5: "호텔 5성",
-  auxiliary: "웨딩홀", // 예전 "기타" 분류 — 웨딩홀로 통합
+  auxiliary: "기타", // 교회 예식 등 — 주차·홀 정보 없이 촬영 정보만
 };
 
 export const GUEST_FREE_METHOD: Record<string, string> = {
@@ -60,4 +60,9 @@ export function label(map: Record<string, string>, code: string | null | undefin
 
 export function isHotel(category: string | null | undefined) {
   return category === "hotel_4" || category === "hotel_5";
+}
+
+/** 기타(교회 예식 등): 주차·홀 정보를 다루지 않는다 */
+export function isEtc(category: string | null | undefined) {
+  return category === "auxiliary";
 }

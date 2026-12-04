@@ -356,8 +356,9 @@ function LoginGate() {
   );
 }
 
-type Kind = "all" | "wedding" | "hotel";
-const kindOf = (category: string): Kind => (category === "hotel_4" || category === "hotel_5" ? "hotel" : "wedding");
+type Kind = "all" | "wedding" | "hotel" | "etc";
+const kindOf = (category: string): Kind =>
+  category === "hotel_4" || category === "hotel_5" ? "hotel" : category === "auxiliary" ? "etc" : "wedding";
 
 function Legend({ kind, onChange, className = "" }: { kind: Kind; onChange: (k: Kind) => void; className?: string }) {
   const Item = ({ k, color, text }: { k: Exclude<Kind, "all">; color: string; text: string }) => {
@@ -381,6 +382,7 @@ function Legend({ kind, onChange, className = "" }: { kind: Kind; onChange: (k: 
     <div className={`flex h-11 items-center gap-0.5 rounded-full border border-slate-200 bg-white/95 px-1.5 text-xs shadow-sm ${className}`}>
       <Item k="wedding" color="var(--color-brand)" text="웨딩홀" />
       <Item k="hotel" color="var(--color-hotel)" text="호텔" />
+      <Item k="etc" color="var(--color-etc)" text="기타" />
     </div>
   );
 }
