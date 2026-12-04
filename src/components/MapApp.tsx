@@ -369,17 +369,17 @@ function Legend({ kind, onChange, className = "" }: { kind: Kind; onChange: (k: 
         type="button"
         aria-pressed={active}
         onClick={() => onChange(active ? "all" : k)}
-        className={`flex h-8 items-center gap-1.5 rounded-full px-3 transition ${
+        className={`flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition ${
           active ? "bg-slate-900 text-white" : dim ? "text-slate-300" : "text-slate-600"
         }`}
       >
-        <span className="h-2.5 w-2.5 rounded-full" style={{ background: color, opacity: dim ? 0.4 : 1 }} />
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color, opacity: dim ? 0.4 : 1 }} />
         {text}
       </button>
     );
   };
   return (
-    <div className={`flex h-11 items-center gap-0.5 rounded-full border border-slate-200 bg-white/95 px-1.5 text-xs shadow-sm ${className}`}>
+    <div className={`flex h-11 w-max items-center gap-0.5 whitespace-nowrap rounded-full border border-slate-200 bg-white/95 px-1.5 text-xs shadow-sm ${className}`}>
       <Item k="wedding" color="var(--color-brand)" text="웨딩홀" />
       <Item k="hotel" color="var(--color-hotel)" text="호텔" />
       <Item k="etc" color="var(--color-etc)" text="기타" />
