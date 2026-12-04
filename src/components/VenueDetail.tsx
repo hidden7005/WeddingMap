@@ -137,8 +137,8 @@ export default function VenueDetail({
   }
 
   const { venue } = detail;
-  // 기타(교회 예식 등)는 주차·홀 정보 없이 촬영 탭만
-  const tabs = isEtc(venue.category) ? TABS.filter((t) => t.key === "photo") : TABS;
+  // 기타(교회 예식 등)는 주차 탭 없음 (홀·시간 탭은 유지)
+  const tabs = isEtc(venue.category) ? TABS.filter((t) => t.key !== "parking") : TABS;
   const shownTab: TabKey = tabs.some((t) => t.key === tab) ? tab : tabs[0].key;
   const others = siblings.filter((s) => s.id !== venue.id);
 
