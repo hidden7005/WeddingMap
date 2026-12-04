@@ -137,9 +137,6 @@ export default function VenueDetail({
   }
 
   const { venue } = detail;
-  // 기타(교회 예식 등)는 주차 탭 없음 (홀·시간 탭은 유지)
-  const tabs = isEtc(venue.category) ? TABS.filter((t) => t.key !== "parking") : TABS;
-  const shownTab: TabKey = tabs.some((t) => t.key === tab) ? tab : tabs[0].key;
   const others = siblings.filter((s) => s.id !== venue.id);
 
   return (
@@ -252,13 +249,13 @@ export default function VenueDetail({
         role="tablist"
         className="sticky top-0 z-10 flex border-b border-slate-200 bg-white px-2"
       >
-        {tabs.map((t) => (
+        {TABS.map((t) => (
           <button
             key={t.key}
             role="tab"
-            aria-selected={shownTab === t.key}
+            aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`flex-1 py-3 text-sm font-semibold ${shownTab === t.key ? "border-b-2 border-slate-900 text-slate-900" : "text-slate-400"}`}
+            className={`flex-1 py-3 text-sm font-semibold ${tab === t.key ? "border-b-2 border-slate-900 text-slate-900" : "text-slate-400"}`}
           >
             {t.label}
           </button>
@@ -266,7 +263,7 @@ export default function VenueDetail({
       </div>
 
       <div className="px-5 py-4">
-        {shownTab === "parking" && (
+        {tab === "parking" && (
           <ParkingTab
             venue={venue}
             parking={detail.parking}
@@ -274,7 +271,7 @@ export default function VenueDetail({
             onSaved={refresh}
           />
         )}
-        {shownTab === "halls" && (
+        {tab === "halls" && (
           <HallsTab
             venueId={venue.id}
             halls={detail.halls}
@@ -283,7 +280,7 @@ export default function VenueDetail({
             onSaved={refresh}
           />
         )}
-        {shownTab === "photo" && <PhotoTab venue={venue} />}
+        {tab === "photo" && <PhotoTab venue={venue} />}
 
         {venue.editor && (
           <p className="mt-2 text-center text-[11px] text-slate-400">
