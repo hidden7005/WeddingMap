@@ -79,7 +79,29 @@ export function groupSites(pins: VenuePin[]): Site[] {
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, "");
 
-/** 예식장명·지점명·지역·주소 검색. 공백 무시, 여러 단어는 AND */
+/**
+ * 붙여 쓴 검색어를 순서와 상관없이 맞춘다. ("안양더파티움" → "더파티움 안양")
+ * 검색어를 두 글자 이상 조각으로 나눠 각 조각이 이름이나 지역에 있으면 통과.
+ * 지역만으로 맞는 건 일반 검색이 이미 처리하니, 이름에 든 조각이 하나는 있어야 한다.
+ */
+function piecesMatch(t: string, name: string, region: string): boolean {
+  // ok[i][k]: 앞 i글자를 나눌 수 있고, k=1이면 이름 조각이 하나 이상 포함
+  const ok: boolean[][] = Array.from({ length: t.length + 1 }, () => [false, false]);
+  ok[0][0] = true;
+  for (let i = 2; i <= t.length; i++) {
+    for (let j = 0; j <= i - 2; j++) {
+      if (!ok[j][0] && !ok[j][1]) continue;
+      const piece = t.slice(j, i);
+      const inName = name.includes(piece);
+      if (!inName && !region.includes(piece)) continue;
+      if (ok[j][1] || inName) ok[i][1] = true;
+      if (ok[j][0]) ok[i][0] = true;
+    }
+  }
+  return ok[t.length][1];
+}
+
+/** 예식장명·지점명·지역·주소 검색. 공백 무시, 여러 단어는 AND, 붙여 쓴 단어는 순서 무관 */
 export function searchPins(pins: VenuePin[], query: string, limit = 50): VenuePin[] {
   const terms = query.trim().split(/\s+/).filter(Boolean).map(norm);
   if (!terms.length) return [];
@@ -93,6 +115,7 @@ export function searchPins(pins: VenuePin[], query: string, limit = 50): VenuePi
       if (name.startsWith(t)) score += 3;
       else if (name.includes(t)) score += 2;
       else if (region.includes(t)) score += 1;
+      else if (t.length >= 4 && piecesMatch(t, name, region)) score += 1;
       else {
         ok = false;
         break;

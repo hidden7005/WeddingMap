@@ -34,6 +34,12 @@ test("검색: 이름 우선, 지역 AND 검색, 공백 무시", () => {
   assert.ok(r2.length > 0 && r2.every((p) => p.sigungu === "강릉시" || p.road_address.includes("강릉")));
   assert.ok(searchPins(pins, "신라 모노그램").some((p) => p.name.includes("신라모노그램")));
   assert.equal(searchPins(pins, "   ").length, 0);
+  // 붙여 쓴 검색어는 앞뒤 순서가 달라도 찾는다
+  const mk = (name: string, sigungu: string): VenuePin => ({ ...pins[0], id: name, name, branch_name: null, sido: "경기도", sigungu, road_address: `경기도 ${sigungu} 시민대로 311` });
+  const extra = [mk("더파티움 안양", "안양시 동안구"), mk("더파티움", "영등포구")];
+  assert.ok(searchPins(extra, "안양더파티움").some((p) => p.name === "더파티움 안양"));
+  assert.ok(searchPins(extra, "더파티움안양").some((p) => p.name === "더파티움 안양"));
+  assert.ok(!searchPins(extra, "안양더파티움").some((p) => p.name === "더파티움"));
   assert.equal(searchPins(pins, "서울", 10).length, 10);
 });
 
